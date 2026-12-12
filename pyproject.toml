@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "csvsmith"
-version = "0.13.0"
+version = "1.0.0"
 description = "Small CSV utilities: row deduplication, classification, row filtering, and CLI helpers."
 readme = "README.rst"
 requires-python = ">=3.10"

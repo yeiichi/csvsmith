@@ -1,6 +1,31 @@
 ..
     version list
 
+.. _changelog-v1.0.0:
+
+v1.0.0 (2026-12-12)
+===================
+
+Build System
+------------
+
+* Prepare csvsmith for its 1.0.0 release (`685433b`_)
+
+Chores
+------
+
+* Sync lockfile version (`b3e2722`_)
+
+Features
+--------
+
+* Add enrich-contacts command (`97343b4`_)
+
+.. _685433b: https://github.com/yeiichi/csvsmith/commit/685433b61570cdab8e7a06eacf98311d52bc4570
+.. _97343b4: https://github.com/yeiichi/csvsmith/commit/97343b4344e2976885153414ac0d891e87ff5731
+.. _b3e2722: https://github.com/yeiichi/csvsmith/commit/b3e27226a9c4b4c243daf0e3efbe10d14c977ca7
+
+
 .. _changelog-v0.13.0:
 
 v0.13.0 (2026-08-02)
