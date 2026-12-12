@@ -41,6 +41,7 @@ Tools
    tools/dense-csv
    tools/dedupe
    tools/drop-rows
+   tools/enrich-contacts
    tools/excel2csv
    tools/find-matches
    tools/knapsack

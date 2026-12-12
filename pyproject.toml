@@ -33,6 +33,7 @@ classifiers = [
 
 dependencies = [
   "openpyxl>=3.1",
+  "smith-utils>=2.3.0",
 ]
 
 [project.optional-dependencies]

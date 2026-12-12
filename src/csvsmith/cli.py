@@ -10,6 +10,7 @@ from . import __version__
 from .tools.classify import CSVClassifier
 from .tools.csv_viewer import DataFrame, build_filter
 from .tools.dense_csv import concentrate_csv, rehydrate_csv
+from .tools.enrich_contacts import enrich_contacts_csv
 from .tools.excel2csv import excel_to_csv
 from .utils.clean_numeric import clean_currency_numeric, clean_numeric
 from .tools.filter_rows import DropRowsBySubstring
@@ -391,6 +392,27 @@ def cmd_knapsack(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_enrich_contacts(args: argparse.Namespace) -> int:
+    input_path = Path(args.input)
+    output_path = Path(args.output) if args.output else input_path.with_suffix(".enriched.csv")
+    try:
+        enrich_contacts_csv(
+            input_path,
+            output_path,
+            company_column=args.company_column,
+            address_column=args.address_column,
+            name_column=args.name_column,
+            name_order=args.name_order,
+            encoding=args.encoding,
+        )
+    except (OSError, ValueError, LookupError, csv.Error) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return 1
+
+    print(f"Wrote enriched CSV to: {output_path}")
+    return 0
+
+
 def _add_find_matches_parser(subparsers) -> None:
     parser = subparsers.add_parser("find-matches", help="Find matches in a CSV file.")
     parser.add_argument("input", help="Input CSV file.")
@@ -569,6 +591,32 @@ def _add_knapsack_parser(subparsers) -> None:
     parser.set_defaults(func=cmd_knapsack)
 
 
+def _add_enrich_contacts_parser(subparsers) -> None:
+    parser = subparsers.add_parser(
+        "enrich-contacts",
+        help="Append cleaned company names, normalized addresses, prefectures, and person IDs.",
+    )
+    parser.add_argument("input", help="Input CSV file.")
+    parser.add_argument(
+        "-o", "--output", help="Output CSV file (default: <input-stem>.enriched.csv)."
+    )
+    parser.add_argument("--company-column", help="Exact header containing company names.")
+    parser.add_argument("--address-column", help="Exact header containing addresses.")
+    parser.add_argument(
+        "--name-column", help="Exact header containing person names; requires --address-column."
+    )
+    parser.add_argument(
+        "--name-order",
+        choices=("family-first", "given-first"),
+        default="family-first",
+        help="Person name order (default: family-first).",
+    )
+    parser.add_argument(
+        "--encoding", default="utf-8-sig", help="Input CSV encoding (default: utf-8-sig)."
+    )
+    parser.set_defaults(func=cmd_enrich_contacts)
+
+
 def _add_row_duplicates_parser(subparsers) -> None:
     parser = subparsers.add_parser("row-duplicates", help="Find duplicate rows in a CSV.")
     parser.add_argument("input", help="Input CSV file.")
@@ -703,6 +751,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_sample_csv_parser(subparsers)
     _add_view_parser(subparsers)
     _add_knapsack_parser(subparsers)
+    _add_enrich_contacts_parser(subparsers)
     _add_dedupe_parser(subparsers)
     _add_classify_parser(subparsers)
     _add_move_files_parser(subparsers)

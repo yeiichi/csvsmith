@@ -178,6 +178,7 @@ version = "0.13.0"
 source = { editable = "." }
 dependencies = [
     { name = "openpyxl" },
+    { name = "smith-utils" },
 ]
 
 [package.optional-dependencies]
@@ -191,6 +192,7 @@ docs = [
 requires-dist = [
     { name = "furo", marker = "extra == 'docs'", specifier = ">=2024.8.6" },
     { name = "openpyxl", specifier = ">=3.1" },
+    { name = "smith-utils", specifier = ">=2.3.0" },
     { name = "sphinx", marker = "extra == 'docs'", specifier = ">=8,<9" },
 ]
 provides-extras = ["docs"]
@@ -409,6 +411,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/cb/b5/de96fca640f4f656eb79bbee0e79aeec52e3e0e359f8a3e6a0d366378b64/roman_numerals_py-4.1.0.tar.gz", hash = "sha256:f5d7b2b4ca52dd855ef7ab8eb3590f428c0b1ea480736ce32b01fef2a5f8daf9", size = 4274, upload-time = "2025-12-17T18:25:41.153Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/27/2c/daca29684cbe9fd4bc711f8246da3c10adca1ccc4d24436b17572eb2590e/roman_numerals_py-4.1.0-py3-none-any.whl", hash = "sha256:553114c1167141c1283a51743759723ecd05604a1b6b507225e91dc1a6df0780", size = 4547, upload-time = "2025-12-17T18:25:40.136Z" },
+]
+
+[[package]]
+name = "smith-utils"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/bc/0ebca3321274400d9a8a8368d4f266bc8f78614c92c5fa4c4ed0f20d44bb/smith_utils-2.3.0.tar.gz", hash = "sha256:a49a332da5e1324d30521eed564d7eb2777fafb0c5c89886c8199202f68d6692", size = 130085, upload-time = "2026-12-12T06:20:56.459Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/95/9b27cf5fea3414258e7222b6755c4de0a2f2c2ee03eaa36a6b4ead3a9498/smith_utils-2.3.0-py3-none-any.whl", hash = "sha256:54078f3b443a77451acadf318c4df63b798714b6cb97101e7c9ac2504f74b332", size = 127645, upload-time = "2026-12-12T06:20:55.326Z" },
 ]
 
 [[package]]
