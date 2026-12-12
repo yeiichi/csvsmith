@@ -2,9 +2,7 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
+  workflow_call:
 
 permissions:
   contents: read
@@ -36,7 +34,7 @@ jobs:
           enable-cache: true
 
       - name: Run tests
-        run: uv run --with pytest pytest
+        run: uv run --locked --with pytest pytest
 
   package:
     name: Package build
@@ -56,8 +54,35 @@ jobs:
         with:
           enable-cache: true
 
+      - name: Check lockfile
+        run: uv lock --check
+
       - name: Build distributions
         run: uv build
 
       - name: Check distributions
-        run: uv run --with twine python -m twine check dist/*
+        run: uv run --no-project --with twine python -m twine check --strict dist/*
+
+      - name: Smoke-test the installed wheel
+        run: uv run --no-project --with dist/csvsmith-*.whl csvsmith --version
+
+  docs:
+    name: Documentation build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Build documentation
+        run: uv run --locked --extra docs sphinx-build -W -b html docs/source docs/build/html

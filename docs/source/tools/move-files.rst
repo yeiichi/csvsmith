@@ -33,4 +33,5 @@ Behavior notes
 --------------
 
 - **Suffix Matching**: Case-insensitive and supports suffixes with or without a leading dot (e.g., ``csv`` or ``.csv``).
-- **Default Suffixes**: Defaults to ``.csv`` and ``.pdf`` if none are specified.
+- Pass ``--suffixes`` on the command line to select which files to move.
+  The Python function defaults to ``.csv`` and ``.pdf``.

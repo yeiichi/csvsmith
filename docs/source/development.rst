@@ -4,31 +4,44 @@ Development
 Running tests
 -------------
 
-We use `pytest` for testing. You can run all tests with:
+Run the test suite against the locked dependencies.
 
 .. code-block:: bash
 
-   pytest
+   uv run --locked --with pytest pytest
 
 Local docs build
 ----------------
 
-To build the documentation locally, you need Sphinx installed.
+Build the Sphinx documentation with warnings treated as errors.
 
 .. code-block:: bash
 
-   sphinx-build -b html docs/source docs/build/html
+   uv run --locked --extra docs sphinx-build -W -b html docs/source docs/build/html
 
 The generated HTML files will be in `docs/build/html`.
 
 Release publishing
 ------------------
 
-Release versioning and tagging are handled by Python Semantic Release in
-GitHub Actions. When commits land on ``main``, Semantic Release evaluates the
-commit history, updates ``pyproject.toml`` and ``CHANGELOG.rst`` when a new
-version is due, creates the version tag and GitHub release, and builds the
-package distributions.
+Before releasing from ``main``, GitHub Actions checks the lockfile, runs tests
+on Python 3.10 through 3.12, builds the Sphinx docs, validates the wheel and
+source distribution with Twine, and runs the CLI from the installed wheel.
+It also runs a read-only Python Semantic Release (PSR) preview using the full
+commit and tag history.
+
+To check the last tagged version and preview the next release locally, run
+these commands on ``main`` in a checkout with the release tags.
+
+.. code-block:: bash
+
+   uvx --from python-semantic-release==10.5.3 semantic-release version --print-last-released
+   uvx --from python-semantic-release==10.5.3 semantic-release --noop version
+
+When a new version is due, PSR updates ``pyproject.toml``, ``uv.lock``, and
+``CHANGELOG.rst``. It rebuilds the docs with the generated changelog and
+validates the versioned distributions with Twine before it commits or tags the
+release.
 
 PyPI publishing then uses PyPI Trusted Publishing, so no long-lived PyPI API
 token is stored in GitHub.
@@ -43,14 +56,15 @@ Before the first automated publish, configure a Trusted Publisher for the
 
 To publish a release, merge commits using Conventional Commit messages such as
 ``feat: ...`` or ``fix: ...``. The release workflow runs after the merge to
-``main``:
+``main``. Version ``1.0.0`` marks the start of Semantic Versioning commitments
+for the documented CLI and public Python API. For subsequent releases:
 
 - ``feat`` creates a minor release.
 - ``fix`` creates a patch release.
 - breaking changes create a major release.
 
-If no release-worthy commits are present, the workflow exits without creating
-a release or publishing to PyPI.
+After ``1.0.0``, the workflow skips publishing when there are no release-worthy
+commits.
 
 Contributing
 ------------

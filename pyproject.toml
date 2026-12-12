@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "csvsmith"
@@ -50,12 +50,28 @@ Documentation = "https://csvsmith.readthedocs.io/en/latest/"
 [project.scripts]
 csvsmith = "csvsmith.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/csvsmith"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/csvsmith",
+  "tests",
+  "README.rst",
+  "LICENSE",
+  "pyproject.toml",
+]
 
 [tool.semantic_release]
-allow_zero_version = true
-build_command = "python -m pip install build twine && python -m build && python -m twine check dist/*"
+allow_zero_version = false
+build_command = """
+python -m pip install uv build twine &&
+uv lock --upgrade-package "$PACKAGE_NAME" &&
+uv run --locked --extra docs sphinx-build -W -b html docs/source docs/build/html &&
+python -m build &&
+python -m twine check --strict dist/* &&
+git add uv.lock
+"""
 tag_format = "v{version}"
 version_toml = ["pyproject.toml:project.version"]
 

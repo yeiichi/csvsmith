@@ -18,6 +18,9 @@ Submodules
 .. automodule:: csvsmith.tools.dense_csv
    :members:
 
+.. automodule:: csvsmith.tools.enrich_contacts
+   :members:
+
 .. automodule:: csvsmith.tools.excel2csv
    :members:
 
@@ -38,6 +41,9 @@ Submodules
 
 .. automodule:: csvsmith.tools.sample_csv
    :members:
+
+.. automodule:: csvsmith.tools.strip_bom
+   :members: StripBomResult, strip_utf8_bom
 
 .. automodule:: csvsmith.tools.strict_concat
    :members:

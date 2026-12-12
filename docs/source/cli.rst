@@ -36,6 +36,7 @@ File operations
 
 - ``excel-to-csv`` — Convert Excel files to CSV
 - ``move-files`` — Move or organize files based on rules
+- ``strip-bom`` — Remove the leading UTF-8 byte order mark from a CSV file
 - ``strict-concat`` — Concatenate CSV files with identical headers
 
 Analysis
@@ -147,6 +148,6 @@ Notes
 -----
 
 - Commands are designed to be composable in scripts and pipelines.
-- Commands that write CSV output use a separate output path or generated
-  suffix. File-organization commands such as ``classify`` and ``move-files``
-  move source files by design.
+- Commands that write CSV output generally use a separate output path or
+  generated suffix. ``strip-bom --in-place`` rewrites its input file.
+  ``classify`` and ``move-files`` move source files.

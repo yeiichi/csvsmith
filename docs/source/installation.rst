@@ -22,5 +22,6 @@ If you want to contribute or use the latest development version:
 Notes
 -----
 
-- Supported Python versions: Python 3.10 or higher.
-- Dependencies: `openpyxl` (for Excel support).
+- csvsmith requires Python 3.10 or later.
+- Excel conversion uses ``openpyxl``. Builds with ``enrich-contacts`` also
+  install ``smith-utils>=2.3.0`` for contact enrichment.

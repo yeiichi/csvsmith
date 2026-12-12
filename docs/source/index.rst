@@ -48,6 +48,7 @@ Tools
    tools/move-files
    tools/sample-csv
    tools/view
+   tools/strip-bom
    tools/strict-concat
    tools/string-distance
 

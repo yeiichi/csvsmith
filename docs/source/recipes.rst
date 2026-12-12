@@ -53,6 +53,20 @@ their source filenames:
 
 See :doc:`tools/strict-concat` and :doc:`tools/dedupe`.
 
+Enrich contacts and remove the BOM
+----------------------------------
+
+Clean the company and address fields, then remove the UTF-8 byte order mark
+from the enriched CSV before importing it.
+
+.. code-block:: console
+
+   csvsmith enrich-contacts contacts.csv -o enriched.csv \
+       --company-column Company --address-column Address
+   csvsmith strip-bom enriched.csv -o import.csv
+
+See :doc:`tools/enrich-contacts` and :doc:`tools/strip-bom`.
+
 Preview before organizing files
 -------------------------------
 
