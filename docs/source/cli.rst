@@ -24,7 +24,7 @@ Data transformation
 - ``dedupe`` — Remove duplicate rows
 - ``row-duplicates`` — Print rows that belong to duplicate groups
 - ``drop-rows`` — Filter rows based on conditions
-- ``enrich-contacts`` — Append cleaned company names, normalized addresses, prefectures, and person IDs
+- ``enrich-contacts`` — Append cleaned company names, normalized addresses, prefectures, split names, and person IDs
 - ``concentrate`` — Replace repeated values with deterministic tokens
 - ``rehydrate`` — Restore tokenized values using a dense CSV map
 - ``sample-csv`` — Generate a sample CSV file for tests and examples
