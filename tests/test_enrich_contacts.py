@@ -1,10 +1,20 @@
 import csv
 import os
+from uuid import UUID
 
 import pytest
-from smith_utils import generate_person_id
+from smith_utils import compute_person_fingerprint
 
 from csvsmith.cli import main
+
+
+@pytest.fixture
+def fingerprint_config(monkeypatch):
+    key = bytes(range(32))
+    version = "test-v1"
+    monkeypatch.setenv("CSVSMITH_PERSON_FINGERPRINT_KEY", key.hex())
+    monkeypatch.setenv("CSVSMITH_PERSON_FINGERPRINT_KEY_VERSION", version)
+    return key, version
 
 
 def _read_csv(path):
@@ -12,7 +22,9 @@ def _read_csv(path):
         return list(csv.reader(csv_file))
 
 
-def test_enrich_contacts_preserves_original_cells_and_adds_requested_fields(tmp_path):
+def test_enrich_contacts_preserves_original_cells_and_adds_requested_fields(
+    tmp_path, fingerprint_config
+):
     source = tmp_path / "contacts.csv"
     destination = tmp_path / "enriched.csv"
     header = ["contact", "company", "address", "notes", "notes"]
@@ -20,6 +32,7 @@ def test_enrich_contacts_preserves_original_cells_and_adds_requested_fields(tmp_
         ["Hana Sato", "(株) Demo", " 東　京　都  千代田区１－２ ", "00123", 'quoted, "line"\nnext'],
         ["　", "", "Osaka　123", "00000", ""],
         ["Hana Sato", "", "", "", ""],
+        ["Hana　Sato", "", "東 京 都 千代田区1-2", "", ""],
     ]
     with source.open("w", encoding="utf-8-sig", newline="") as csv_file:
         csv.writer(csv_file).writerows([header, *rows])
@@ -32,13 +45,97 @@ def test_enrich_contacts_preserves_original_cells_and_adds_requested_fields(tmp_
     ]) == 0
 
     assert source.read_bytes() == original
-    person_id = generate_person_id(rows[0][0], rows[0][2], order="given-first").person_id
-    assert _read_csv(destination) == [
-        [*header, "clean_company_name", "normalized_address", "prefecture", "person_id"],
-        [*rows[0], "株式会社Ｄｅｍｏ", "東 京 都 千代田区1-2", "東京都", person_id],
-        [*rows[1], "", "Osaka 123", "", ""],
-        [*rows[2], "", "", "", ""],
+    key, version = fingerprint_config
+    fingerprint = compute_person_fingerprint(
+        rows[0][0], rows[0][2], secret_key=key, key_version=version, order="given-first"
+    )
+    output = _read_csv(destination)
+    first_id, duplicate_id = output[1][-3], output[4][-3]
+    assert UUID(first_id).version == UUID(duplicate_id).version == 4
+    assert first_id != duplicate_id
+    assert output == [
+        [*header, "clean_company_name", "normalized_address", "prefecture",
+         "person_id", "person_fingerprint", "person_fingerprint_key_version"],
+        [*rows[0], "株式会社Ｄｅｍｏ", "東 京 都 千代田区1-2", "東京都", first_id,
+         fingerprint.digest, version],
+        [*rows[1], "", "Osaka 123", "", "", "", ""],
+        [*rows[2], "", "", "", "", "", ""],
+        [*rows[3], "", "東 京 都 千代田区1-2", "東京都", duplicate_id,
+         fingerprint.digest, version],
     ]
+
+
+def test_enrich_contacts_refreshes_profile_and_rotates_key(tmp_path, monkeypatch, fingerprint_config):
+    source = tmp_path / "contacts.csv"
+    first = tmp_path / "first.csv"
+    second = tmp_path / "second.csv"
+    source.write_text("name,address\nHana Sato,Tokyo\nTaro Yamada,Kyoto\n", encoding="utf-8")
+    options = ["--name-column", "name", "--address-column", "address"]
+    assert main(["enrich-contacts", str(source), "-o", str(first), *options]) == 0
+
+    header, updated, incomplete = _read_csv(first)
+    updated[1] = "大阪府 大阪市"
+    incomplete[1] = ""
+    with first.open("w", encoding="utf-8-sig", newline="") as csv_file:
+        csv.writer(csv_file).writerows([header, updated, incomplete])
+
+    key, version = bytes(reversed(fingerprint_config[0])), "test-v2"
+    monkeypatch.setenv("CSVSMITH_PERSON_FINGERPRINT_KEY", key.hex())
+    monkeypatch.setenv("CSVSMITH_PERSON_FINGERPRINT_KEY_VERSION", version)
+    assert main([
+        "enrich-contacts", str(first), "-o", str(second), *options, "--refresh-identity",
+    ]) == 0
+
+    fingerprint = compute_person_fingerprint(*updated[:2], secret_key=key, key_version=version)
+    assert _read_csv(second) == [
+        header,
+        [*updated[:2], "大阪府 大阪市", "大阪府", updated[-3], fingerprint.digest, version],
+        [*incomplete[:2], "", "", incomplete[-3], "", ""],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("variable", "value"),
+    [
+        ("CSVSMITH_PERSON_FINGERPRINT_KEY", None),
+        ("CSVSMITH_PERSON_FINGERPRINT_KEY", "invalid hex"),
+        ("CSVSMITH_PERSON_FINGERPRINT_KEY", "00" * 31),
+        ("CSVSMITH_PERSON_FINGERPRINT_KEY_VERSION", "  "),
+    ],
+)
+def test_enrich_contacts_requires_fingerprint_configuration(
+    tmp_path, monkeypatch, capsys, fingerprint_config, variable, value
+):
+    if value is None:
+        monkeypatch.delenv(variable)
+    else:
+        monkeypatch.setenv(variable, value)
+    source = tmp_path / "contacts.csv"
+    source.write_text("name,address\nHana Sato,Tokyo\n", encoding="utf-8")
+
+    assert main([
+        "enrich-contacts", str(source), "--name-column", "name", "--address-column", "address",
+    ]) == 1
+    error = capsys.readouterr().err
+    assert variable in error
+    if value == "invalid hex":
+        assert value not in error
+    assert set(tmp_path.iterdir()) == {source}
+
+
+def test_enrich_contacts_rejects_legacy_digest_on_refresh(tmp_path, capsys, fingerprint_config):
+    source = tmp_path / "contacts.csv"
+    source.write_text(f"name,address,person_id\nHana Sato,Tokyo,{'a' * 64}\n", encoding="utf-8")
+    destination = tmp_path / "enriched.csv"
+    destination.write_text("existing output\n", encoding="utf-8")
+
+    assert main([
+        "enrich-contacts", str(source), "-o", str(destination), "--name-column", "name",
+        "--address-column", "address", "--refresh-identity",
+    ]) == 1
+    assert "person_id must be a UUIDv4" in capsys.readouterr().err
+    assert destination.read_text(encoding="utf-8") == "existing output\n"
+    assert set(tmp_path.iterdir()) == {source, destination}
 
 
 def test_enrich_contacts_splits_names_without_an_address(tmp_path):

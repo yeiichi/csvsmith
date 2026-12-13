@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
@@ -396,6 +397,19 @@ def cmd_enrich_contacts(args: argparse.Namespace) -> int:
     input_path = Path(args.input)
     output_path = Path(args.output) if args.output else input_path.with_suffix(".enriched.csv")
     try:
+        fingerprint_key = None
+        fingerprint_key_version = None
+        if args.name_column is not None and args.address_column is not None:
+            encoded_key = os.environ.get("CSVSMITH_PERSON_FINGERPRINT_KEY", "")
+            try:
+                fingerprint_key = bytes.fromhex(encoded_key)
+            except ValueError:
+                fingerprint_key = b""
+            if len(fingerprint_key) != 32:
+                raise ValueError("Set CSVSMITH_PERSON_FINGERPRINT_KEY to a hex-encoded 32-byte key.")
+            fingerprint_key_version = os.environ.get("CSVSMITH_PERSON_FINGERPRINT_KEY_VERSION", "")
+            if not fingerprint_key_version.strip():
+                raise ValueError("Set CSVSMITH_PERSON_FINGERPRINT_KEY_VERSION to the key version.")
         enrich_contacts_csv(
             input_path,
             output_path,
@@ -405,6 +419,9 @@ def cmd_enrich_contacts(args: argparse.Namespace) -> int:
             split_name_column=args.split_name_column,
             name_order=args.name_order,
             encoding=args.encoding,
+            fingerprint_key=fingerprint_key,
+            fingerprint_key_version=fingerprint_key_version,
+            refresh_identity=args.refresh_identity,
         )
     except (OSError, ValueError, LookupError, csv.Error) as e:
         print(f"Error: {e}", file=sys.stderr)
@@ -595,7 +612,7 @@ def _add_knapsack_parser(subparsers) -> None:
 def _add_enrich_contacts_parser(subparsers) -> None:
     parser = subparsers.add_parser(
         "enrich-contacts",
-        help="Append cleaned company names, normalized addresses, prefectures, split names, and person IDs.",
+        help="Add normalized contact fields, split names, person IDs, and fingerprints.",
     )
     parser.add_argument("input", help="Input CSV file.")
     parser.add_argument(
@@ -604,7 +621,11 @@ def _add_enrich_contacts_parser(subparsers) -> None:
     parser.add_argument("--company-column", help="Exact header containing company names.")
     parser.add_argument("--address-column", help="Exact header containing addresses.")
     parser.add_argument(
-        "--name-column", help="Exact header for person IDs (requires --address-column)."
+        "--name-column", help="Exact header for person IDs and fingerprints (requires --address-column)."
+    )
+    parser.add_argument(
+        "--refresh-identity", action="store_true",
+        help="Keep existing person IDs and refresh addresses and fingerprints in the output.",
     )
     parser.add_argument(
         "--split-name-column", help="Exact header to split into family, middle, and given names."
@@ -613,7 +634,7 @@ def _add_enrich_contacts_parser(subparsers) -> None:
         "--name-order",
         choices=("family-first", "given-first"),
         default="family-first",
-        help="Input name order for name splitting and person IDs (default: family-first).",
+        help="Input name order for name splitting and fingerprints (default: family-first).",
     )
     parser.add_argument(
         "--encoding", default="utf-8-sig", help="Input CSV encoding (default: utf-8-sig)."

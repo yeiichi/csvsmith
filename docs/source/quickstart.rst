@@ -60,18 +60,18 @@ See :doc:`tools/drop-rows` and :doc:`tools/dedupe`.
 Enrich contact data
 -------------------
 
-Append cleaned company names, normalized addresses, prefectures, split names, and person IDs
-by selecting the source columns by header name.
+Append cleaned company names, normalized addresses, prefectures, and split
+names by selecting the source columns by header name.
 
 .. code-block:: console
 
    csvsmith enrich-contacts contacts.csv -o enriched.csv \
-       --company-column Company --address-column Address --name-column Name \
+       --company-column Company --address-column Address \
        --split-name-column Name
 
 The output CSV preserves the original columns and appends fields for the
 specified columns. See :doc:`tools/enrich-contacts` for the output field names
-and available options.
+and how to add UUIDv4 person IDs and fingerprints for duplicate matching.
 
 Combine compatible CSV files
 ----------------------------

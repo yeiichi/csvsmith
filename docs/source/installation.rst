@@ -23,5 +23,5 @@ Notes
 -----
 
 - csvsmith requires Python 3.10 or later.
-- Excel conversion uses ``openpyxl``. Builds with ``enrich-contacts`` also
-  install ``smith-utils>=2.3.0`` for contact enrichment.
+- Excel conversion uses ``openpyxl``. Contact enrichment uses
+  ``smith-utils>=3.0.0``.
