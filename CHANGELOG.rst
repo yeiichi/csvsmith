@@ -1,6 +1,26 @@
 ..
     version list
 
+.. _changelog-v2.0.0:
+
+v2.0.0 (2026-12-13)
+===================
+
+Features
+--------
+
+* **enrich-contacts**: Replace person ID digests with UUIDv4 (`73398b8`_)
+
+Breaking Changes
+----------------
+
+* **enrich-contacts**: Person_id now contains a UUIDv4 instead of a digest. Migrate existing IDs and
+  their references, then refresh fingerprints from the source name and address. Identity enrichment
+  requires a dedicated fingerprint key and key version.
+
+.. _73398b8: https://github.com/yeiichi/csvsmith/commit/73398b8965151130930fab0e76e4fd68dbfe5c68
+
+
 .. _changelog-v1.1.0:
 
 v1.1.0 (2026-12-13)
