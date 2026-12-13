@@ -4,7 +4,7 @@ import csv
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from smith_utils import NameOrder, generate_person_id
+from smith_utils import NameOrder, generate_person_id, parse_japanese_name
 from smith_utils.address import extract_prefecture
 from smith_utils.com_name_cleaner import normalize_name
 
@@ -26,14 +26,17 @@ def enrich_contacts_csv(
     company_column: str | None = None,
     address_column: str | None = None,
     name_column: str | None = None,
+    split_name_column: str | None = None,
     name_order: NameOrder = "family-first",
     encoding: str = "utf-8-sig",
 ) -> None:
     """Copy a CSV and append contact fields for the selected input columns."""
     if name_column is not None and address_column is None:
         raise ValueError("--name-column requires --address-column to generate person IDs.")
-    if company_column is None and address_column is None:
-        raise ValueError("Select at least one of --company-column and --address-column.")
+    if company_column is None and address_column is None and split_name_column is None:
+        raise ValueError(
+            "Select at least one of --company-column, --address-column, or --split-name-column."
+        )
 
     source = Path(input_path)
     destination = Path(output_path)
@@ -53,6 +56,7 @@ def enrich_contacts_csv(
             company_index = _column_index(header, company_column)
             address_index = _column_index(header, address_column)
             name_index = _column_index(header, name_column)
+            split_name_index = _column_index(header, split_name_column)
             added_columns = []
             if company_index is not None:
                 added_columns.append("clean_company_name")
@@ -60,6 +64,10 @@ def enrich_contacts_csv(
                 added_columns.extend(("normalized_address", "prefecture"))
             if name_index is not None:
                 added_columns.append("person_id")
+            if split_name_index is not None:
+                added_columns.extend(
+                    ("family_name", "middle_name", "given_name", "name_parse_warnings")
+                )
             collisions = [column for column in added_columns if column in header]
             if collisions:
                 raise ValueError(f"Output columns already exist: {', '.join(collisions)}")
@@ -97,6 +105,19 @@ def enrich_contacts_csv(
                                     name, raw_address, order=name_order
                                 ).person_id
                             enriched.append(person_id)
+                    if split_name_index is not None:
+                        parsed_name = parse_japanese_name(row[split_name_index], order=name_order)
+                        warnings = ", ".join(
+                            warning.replace("_", " ") for warning in parsed_name.warnings
+                        )
+                        enriched.extend(
+                            (
+                                parsed_name.family_name or "",
+                                parsed_name.middle_name,
+                                parsed_name.given_name or "",
+                                warnings,
+                            )
+                        )
                     writer.writerow(enriched)
 
         temporary_path.replace(destination)

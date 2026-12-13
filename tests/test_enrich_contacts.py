@@ -41,6 +41,28 @@ def test_enrich_contacts_preserves_original_cells_and_adds_requested_fields(tmp_
     ]
 
 
+def test_enrich_contacts_splits_names_without_an_address(tmp_path):
+    source = tmp_path / "contacts.csv"
+    source.write_text(
+        'Name\n太郎　山田\nマグロ子 インド 太平洋 遠洋\n山田太郎\n""\nHana Sato\n',
+        encoding="utf-8",
+    )
+
+    assert main([
+        "enrich-contacts", str(source), "--split-name-column", "Name",
+        "--name-order", "given-first",
+    ]) == 0
+
+    assert _read_csv(tmp_path / "contacts.enriched.csv") == [
+        ["Name", "family_name", "middle_name", "given_name", "name_parse_warnings"],
+        ["太郎　山田", "山田", "", "太郎", ""],
+        ["マグロ子 インド 太平洋 遠洋", "遠洋", "インド 太平洋", "マグロ子", "many parts"],
+        ["山田太郎", "山田太郎", "", "", "single token"],
+        ["", "", "", "", "empty input"],
+        ["Hana Sato", "Sato", "", "Hana", "ambiguous order"],
+    ]
+
+
 @pytest.mark.parametrize(
     ("flag", "column", "added_columns"),
     [
@@ -69,6 +91,7 @@ def test_enrich_contacts_supports_selected_columns_on_header_only_csv(
         ("contact\n", ["--company-column", "company"], "Column not found"),
         ("company,company\n", ["--company-column", "company"], "occurs more than once"),
         ("company,clean_company_name\n", ["--company-column", "company"], "already exist"),
+        ("Name,family_name\n", ["--split-name-column", "Name"], "already exist"),
         ("company\nDemo\nextra,field\n", ["--company-column", "company"], "line 3"),
     ],
 )

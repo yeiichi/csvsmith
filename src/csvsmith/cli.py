@@ -402,6 +402,7 @@ def cmd_enrich_contacts(args: argparse.Namespace) -> int:
             company_column=args.company_column,
             address_column=args.address_column,
             name_column=args.name_column,
+            split_name_column=args.split_name_column,
             name_order=args.name_order,
             encoding=args.encoding,
         )
@@ -594,7 +595,7 @@ def _add_knapsack_parser(subparsers) -> None:
 def _add_enrich_contacts_parser(subparsers) -> None:
     parser = subparsers.add_parser(
         "enrich-contacts",
-        help="Append cleaned company names, normalized addresses, prefectures, and person IDs.",
+        help="Append cleaned company names, normalized addresses, prefectures, split names, and person IDs.",
     )
     parser.add_argument("input", help="Input CSV file.")
     parser.add_argument(
@@ -603,13 +604,16 @@ def _add_enrich_contacts_parser(subparsers) -> None:
     parser.add_argument("--company-column", help="Exact header containing company names.")
     parser.add_argument("--address-column", help="Exact header containing addresses.")
     parser.add_argument(
-        "--name-column", help="Exact header containing person names; requires --address-column."
+        "--name-column", help="Exact header for person IDs (requires --address-column)."
+    )
+    parser.add_argument(
+        "--split-name-column", help="Exact header to split into family, middle, and given names."
     )
     parser.add_argument(
         "--name-order",
         choices=("family-first", "given-first"),
         default="family-first",
-        help="Person name order (default: family-first).",
+        help="Input name order for name splitting and person IDs (default: family-first).",
     )
     parser.add_argument(
         "--encoding", default="utf-8-sig", help="Input CSV encoding (default: utf-8-sig)."
