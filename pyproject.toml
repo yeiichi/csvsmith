@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "csvsmith"
 version = "1.0.0"
 description = "Small CSV utilities: row deduplication, classification, row filtering, and CLI helpers."
-readme = "README.rst"
+readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -57,7 +57,7 @@ packages = ["src/csvsmith"]
 include = [
   "src/csvsmith",
   "tests",
-  "README.rst",
+  "README.md",
   "LICENSE",
   "pyproject.toml",
 ]
