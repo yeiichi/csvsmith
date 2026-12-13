@@ -1,6 +1,19 @@
 ..
     version list
 
+.. _changelog-v1.1.0:
+
+v1.1.0 (2026-12-13)
+===================
+
+Features
+--------
+
+* Add Japanese name splitting to enrich-contacts (`308be96`_)
+
+.. _308be96: https://github.com/yeiichi/csvsmith/commit/308be96cfc22408b9b6e58c99824eb1e59d05662
+
+
 .. _changelog-v1.0.1:
 
 v1.0.1 (2026-12-13)
