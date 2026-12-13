@@ -1,6 +1,19 @@
 ..
     version list
 
+.. _changelog-v1.0.1:
+
+v1.0.1 (2026-12-13)
+===================
+
+Bug Fixes
+---------
+
+* Use Markdown for the PyPI README (`7a6a482`_)
+
+.. _7a6a482: https://github.com/yeiichi/csvsmith/commit/7a6a4822ac4426764739a15b0bba9085338c0a8e
+
+
 .. _changelog-v1.0.0:
 
 v1.0.0 (2026-12-12)
