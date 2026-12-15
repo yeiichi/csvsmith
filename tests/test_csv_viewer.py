@@ -150,6 +150,38 @@ def test_view_command_filters_and_selects_columns(tmp_path, capsys):
     assert capsys.readouterr().out == "name  | score\n------+------\nAlice | 10   \n"
 
 
+def test_view_filter_keeps_text_identifiers_without_conversion(tmp_path, capsys):
+    source = tmp_path / "permits.csv"
+    write_csv(
+        source,
+        [
+            ["permit_id", "site"],
+            ["0007", "Harbor"],
+            ["7", "Depot"],
+            ["0007", "Studio"],
+        ],
+    )
+
+    exit_code = main(
+        [
+            "view",
+            str(source),
+            "--no-convert-types",
+            "--filter",
+            "permit_id",
+            "==",
+            "0007",
+        ]
+    )
+
+    assert exit_code == 0
+    rows = capsys.readouterr().out.splitlines()[2:]
+    assert [tuple(field.strip() for field in row.split("|")) for row in rows] == [
+        ("0007", "Harbor"),
+        ("0007", "Studio"),
+    ]
+
+
 def test_dataframe_select_rejects_missing_columns(tmp_path):
     source = tmp_path / "sample.csv"
     write_csv(source, [["name"], ["Alice"]])

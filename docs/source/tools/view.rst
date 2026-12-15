@@ -27,7 +27,21 @@ Select columns and filter rows:
    csvsmith view sample.csv --columns date,value --filter value ">" 700
 
 By default, numeric-looking values are converted before filters are evaluated.
-Use ``--no-convert-types`` to keep cell values as text, including leading zeros.
+Use ``--no-convert-types`` to keep cell values and the filter value as text,
+including leading zeros.
+
+To look up an exact identifier, download this
+`four-record permit CSV <https://spreadsheettoapp.ai/examples/csv-permit-duplicate-id.csv>`_
+and save it as ``csv-permit-duplicate-id.csv``:
+
+.. code-block:: console
+
+   csvsmith view csv-permit-duplicate-id.csv --no-convert-types \
+       --columns permit_id,site --filter permit_id "==" 0007
+
+This returns both ``0007`` rows (Harbor, east and Studio). With conversion
+enabled, ``0007`` and ``7`` both compare as the number 7, so the Depot row
+also matches.
 
 When stdout and stdin are connected to a terminal, ``csvsmith view`` paginates
 larger output. Use ``--page-size`` to control the number of rows per page.
@@ -51,4 +65,6 @@ write the selected rows and columns and get a ``pathlib.Path`` back. Files are
 written as UTF-8 by default. Pass ``encoding="utf-8-sig"`` to include a BOM.
 
 Use ``DataFrame.from_csv("sample.csv", convert_types=False)`` when you need
-to preserve text such as IDs with leading zeros in the exported CSV.
+to preserve text such as IDs with leading zeros in the exported CSV. Pass
+``convert_types=False`` to ``build_filter`` too when matching an identifier
+as text.

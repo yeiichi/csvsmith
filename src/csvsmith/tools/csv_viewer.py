@@ -169,13 +169,19 @@ def infer_type(value: str | None) -> int | float | str | None:
         return stripped
 
 
-def build_filter(column: str, op: str, raw_value: str) -> Callable[[dict[str, Any]], bool]:
-    """Build a row predicate from a column, operator, and comparison value."""
+def build_filter(
+    column: str,
+    op: str,
+    raw_value: str,
+    *,
+    convert_types: bool = True,
+) -> Callable[[dict[str, Any]], bool]:
+    """Build a row predicate, inferring the comparison value's type by default."""
     if op not in OPERATORS:
         allowed = ", ".join(OPERATORS)
         raise ValueError(f"Unsupported operator {op!r}. Use one of: {allowed}.")
 
-    expected = infer_type(raw_value)
+    expected = infer_type(raw_value) if convert_types else raw_value
     compare = OPERATORS[op]
 
     def row_matches(row: dict[str, Any]) -> bool:
