@@ -319,14 +319,12 @@ def cmd_sample_csv(args: argparse.Namespace) -> int:
 
 def cmd_view(args: argparse.Namespace) -> int:
     try:
-        df = DataFrame.from_csv(
-            args.input,
-            convert_types=not args.no_convert_types,
-        )
+        convert_types = not args.no_convert_types
+        df = DataFrame.from_csv(args.input, convert_types=convert_types)
 
         if args.filter:
             column, op, value = args.filter
-            df = df.filter(build_filter(column, op, value))
+            df = df.filter(build_filter(column, op, value, convert_types=convert_types))
 
         if args.columns:
             columns = [column.strip() for column in args.columns.split(",") if column.strip()]
@@ -579,7 +577,7 @@ def _add_view_parser(subparsers) -> None:
     parser.add_argument(
         "--no-convert-types",
         action="store_true",
-        help="Keep all CSV values as strings instead of inferring numbers.",
+        help="Keep CSV cells and the filter value as strings.",
     )
     parser.set_defaults(func=cmd_view)
 

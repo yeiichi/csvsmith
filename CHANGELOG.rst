@@ -1,6 +1,15 @@
 ..
     version list
 
+Unreleased
+==========
+
+Bug Fixes
+---------
+
+* Keep the filter value as text when using ``view --no-convert-types``.
+
+
 .. _changelog-v2.0.0:
 
 v2.0.0 (2026-12-13)
